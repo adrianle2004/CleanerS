@@ -203,6 +203,17 @@ python -m inference.colorize_depth captures/room01/depth --out captures/room01/d
 python -m inference.colorize_depth data/NYU/depth/NYU0001_0000.png --encoding nyu
 ```
 
+One raw instant of a sweep, with no model and no accumulation: the RGB and
+depth images, or the single frame as a textured mesh. Rotate the mesh and the
+back of everything is missing, because only one view of it was measured.
+Write them outside the repo: the mesh comes from `scan.bag`, which stays
+private on HF.
+
+```bash
+python tools/bag_png.py   captures/room07/scan/scan.bag 8 /tmp/frame   # rgb_8.0s.png, depth_8.0s.png
+python tools/frame_ply.py captures/room07/scan/scan.bag /tmp/frame/frame_8.0s.ply 8
+```
+
 ## Making ground truth for a real room
 
 The runbook, with the reasoning, is
@@ -433,6 +444,8 @@ tail -f outputs/guard/sweep8.log
 | `reconstruction_GT.fuse_scan` | the sweep → mesh, directly | `scan/room.ply` |
 | `reconstruction_GT.play_bag` | replay a sweep: photo, depth, room building up | — |
 | `reconstruction_GT.bag_reader` | read a bag frame by frame, deterministically | — |
+| `tools/bag_png.py` | one instant of a bag as RGB + colourized depth PNGs | `rgb_<t>s.png`, `depth_<t>s.png` |
+| `tools/frame_ply.py` | one raw bag frame as a textured mesh | the `.ply` you name |
 | `reconstruction_GT.box_editor` | place 3D boxes in the room cloud | `gt/solids.json` |
 | `reconstruction_GT.voxelize_gt` | solids → the arrays the evaluator reads | `gt/{Label,TSDF,Mapping}/` |
 | `reconstruction_GT.show_gt` | the ground truth, in the room it came from | `gt/ply/` |
