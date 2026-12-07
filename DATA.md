@@ -51,7 +51,39 @@ rate-limits per-file API calls, and 35k loose files went up at 10 a minute.
 | `checkpoint/*.pth` | `repo/checkpoint/...` | 0.6 GB |
 
 Not stored anywhere, regenerate them: `outputs/scannet*/` (`inference/run_scannet.py`),
-`custom_visual_pred/`, `visual_pred/` (`examples/segmentation/test_NYU.py`).
+`custom_visual_pred/`, `visual_pred/` (`examples/segmentation/test_NYU.py`),
+`outputs/<room>_world/` (`inference.run_live --source bag:... --accumulate`, DEMO.md).
+Runs from the live camera (`outputs/live_world/` and the like) were never
+recorded, so they cannot be regenerated at all.
+
+**A regenerated accumulating room is equivalent, not byte-identical.** Rebuilding
+`outputs/room08_world` from its `.bag` twice with the same code (2026-12-07)
+gave camera paths 0.12 mm apart (median; 2.6 mm at worst over 1065 frames)
+and ~0.2% of voxels with a different final class. The cause is the tracking
+step alone, measured rather than assumed:
+
+| Test | Result |
+| --- | --- |
+| the same 40 frames read from the bag twice | depth and RGB byte-identical |
+| tracking on GPU, twice | poses differ from frame 1 |
+| tracking on CPU, multi-threaded, twice | poses differ from frame 1 |
+| tracking on CPU, one thread, twice | poses **and** voxel votes bit-identical |
+
+Open3D's ICP (`track_frame_to_model`) sums a correction from every depth
+pixel in parallel; threads finish in a different order each run, and
+floating-point addition is not associative, so each pose differs in its last
+digits. Frame-to-model tracking carries that forward. The network is already
+deterministic: the one-thread runs also matched voxel for voxel. A bit-exact
+rebuild is possible but slower, and takes a different path from the GPU run:
+
+```bash
+OMP_NUM_THREADS=1 TBB_NUM_THREADS=1 python -m inference.run_live ... --track_device cpu
+```
+
+So a small difference between two rebuilt worlds is not a regression. What
+*is* restored exactly is everything stored: the scored records in git
+(`captures/*/gt/EVALUATION.md`, `outputs/<room>/sweep_eval.csv`) and every
+file on HF.
 
 After `pull`, rebuild the CUDA extension if `import DataProcess` fails on the
 new machine. Its sources are in the workspace `data/` folder beside this repo,
