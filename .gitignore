@@ -156,9 +156,12 @@ outputs/*_live/
 # which HF holds, and every number taken from them is in
 # inference/document/DEMO.md -- which is the thing that has to be in git.
 outputs/*_world/
-# except room05: a live-camera run, never recorded to a bag, so it cannot be
-# regenerated and is kept in git instead (as is outputs/testing/, another one)
+# except the ones kept in git: room05 is a live-camera run never recorded to
+# a bag, so it cannot be regenerated (nor can outputs/testing/); room07 and
+# room08 can be, but only ~99.8% equal (DATA.md), so the originals are kept
 !outputs/room05_world/
+!outputs/room07_world/
+!outputs/room08_world/
 custom_visual_pred/
 visual_pred/
 # guard.sh per-run scratch: which pid a job got, and the pause/stop flags

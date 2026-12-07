@@ -52,7 +52,9 @@ rate-limits per-file API calls, and 35k loose files went up at 10 a minute.
 
 Not stored anywhere, regenerate them: `outputs/scannet*/` (`inference/run_scannet.py`),
 `custom_visual_pred/`, `visual_pred/` (`examples/segmentation/test_NYU.py`),
-`outputs/<room>_world/` (`inference.run_live --source bag:... --accumulate`, DEMO.md).
+`outputs/<room>_world/` (`inference.run_live --source bag:... --accumulate`, DEMO.md);
+the original `room07_world/` and `room08_world/` are also kept in git, since a
+rebuild is equivalent rather than identical (below).
 Runs from the live camera were never recorded to a `.bag`, so they cannot be
 regenerated at all. The two kept are committed to git instead:
 `outputs/room05_world/` (128 frames, 2026-10-23) and `outputs/testing/`
