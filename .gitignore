@@ -178,11 +178,12 @@ docs/superpowers/
 /report.md
 
 # Screen recordings. The GIF built from a recording is committed (it is what
-# renders in the docs); the multi-megabyte source webm is not, since it can be
+# renders in the docs); other source webms are not, since they can be
 # re-recorded and LFS is unavailable on a fork -- see the comment in
-# CleanerS_demo.webm's commit.
+# CleanerS_demo.webm's commit. The two kept are the ones the docs show.
 *.webm
 !CleanerS_demo.webm
+!different_visual_representation.webm
 
 # Thesis drafts: personal, like report.md, and this is a public fork
 /thesis/

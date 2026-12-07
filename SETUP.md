@@ -194,6 +194,20 @@ the capture → GT → evaluation runbook, and
 [inference/document/README.md](inference/document/README.md) the module
 reference.
 
+## Optional: the thesis writing (private)
+
+The thesis report, logbook and poster sources live in a separate **private**
+repo, cloned into `thesis/` (which this repo git-ignores). It is only for
+writing the report: no code, data, inference or evaluation step reads it, and
+everything above works without it. It needs access to the private repo.
+
+```bash
+cd ~/CleanerS/CleanerS
+git clone git@github.com:adrianle2004/cleaners-thesis.git thesis
+```
+
+Commit and push thesis changes from inside `thesis/`; they never go to this repo.
+
 ## Day-to-day
 
 ```bash
