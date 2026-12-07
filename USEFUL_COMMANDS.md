@@ -40,8 +40,8 @@ cd ~/CleanerS/CleanerS             # repo root: run from here
   dropped. `--pretrained_path` is **required** by `run_live`, `run_inference`
   and `run_scannet`, and defaults to `./checkpoint/CleanerS_ckpt.pth` in the
   evaluation tools.
-- `tools/hf_data.py` is the one script that needs a **newer** python — run it
-  as `python3` from a deactivated shell (any python ≥ 3.9).
+- `tools/hf_data.py` and `tools/get_inference.py` are the scripts that need a
+  **newer** python — run them as `python3` from a deactivated shell (any python ≥ 3.9).
 - The `reconstruction_GT/*.sh` scripts find their own interpreter: an active
   `CleanerS` env, else `~/miniconda3/envs/CleanerS`, else `$CLEANERS_PY`. They
   take a bare room name (`room08` → `captures/room08`) or a path.
@@ -55,6 +55,8 @@ Datasets, `.bag` recordings and checkpoints are too big for git and live in a
 private Hugging Face dataset repo. [DATA.md](DATA.md) says what pairs with what.
 
 ```bash
+python3 tools/get_inference.py                 # 0.37 GB: only the checkpoints inference needs
+python3 tools/get_inference.py --bag room07    # + one recorded sweep, to replay without a camera
 python3 tools/hf_data.py pull                  # ~24 GB; only fetches what is missing
 python3 tools/hf_data.py pull --skip-images     # ~9 GB: no ScanNet posed_images
 python3 tools/hf_data.py push --dry-run         # what is stale?
@@ -411,6 +413,7 @@ tail -f outputs/guard/sweep8.log
 | command | what it does | writes |
 | --- | --- | --- |
 | `tools/hf_data.py pull \| push` | the half of the dataset git does not hold | `data/`, `checkpoint/`, `captures/*/scan/` |
+| `tools/get_inference.py` | only what inference needs from HF: checkpoints, optional `.bag` | `checkpoint/`, `captures/<room>/scan/scan.bag` |
 | `examples/segmentation/test_NYU.py` | upstream's NYU test | `visual_pred/` |
 | `examples/segmentation/run.sh` | upstream's training | `examples/segmentation/log/` |
 | `inference.capture` | one still frame from the D455 | `captures/<room>/` |

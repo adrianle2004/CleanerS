@@ -47,7 +47,7 @@ python -c "import torch, mmcv, mmseg; print(torch.__version__, torch.cuda.is_ava
 
 ## 3. Data from Hugging Face
 
-`tools/hf_data.py` needs a **newer** python than the env above; the base conda
+`tools/hf_data.py` and `tools/get_inference.py` need a **newer** python than the env above; the base conda
 python (or any python >= 3.9) is fine. Use a token from
 https://huggingface.co/settings/tokens: *read* is enough to pull, *write* to push.
 
@@ -56,6 +56,40 @@ conda deactivate                         # back to base python
 pip install huggingface_hub
 hf auth login
 cd ~/CleanerS/CleanerS
+```
+
+Then pick one of the two downloads below.
+
+### 3a. Just running the model: ~0.4 GB
+
+To run CleanerS on the camera or a recorded sweep, you need the trained model
+and the backbone its cfg loads, not the datasets:
+
+```bash
+python3 tools/get_inference.py                   # the two checkpoints, 0.37 GB
+python3 tools/get_inference.py --bag room07      # + a recorded sweep (1.6 GB), if you have no D455
+python3 tools/get_inference.py --bag all         # + every sweep (room06/07/08, 5.2 GB)
+python3 tools/get_inference.py --dry-run         # list what it would fetch
+```
+
+Each file goes straight to where the commands expect it, so nothing needs moving:
+
+```
+~/CleanerS/CleanerS/checkpoint/              CleanerS_ckpt.pth, mit_b2.pth
+~/CleanerS/CleanerS/captures/<room>/scan/    scan.bag             (with --bag)
+```
+
+That is enough for `run_live` on a D455 or a `.bag` ([section 6](#6-optional-the-d455-camera))
+and for `run_inference` on the captures already in git (`captures/<room>/`).
+It is **not** enough for the NYU check in section 4, ScanNet, or training,
+which read `~/CleanerS/data/`; for those, use 3b. Files already in place with
+the right size are skipped, so rerun it if the connection drops.
+
+### 3b. Everything: ~24 GB
+
+Needed to reproduce the paper's numbers (section 4), score ScanNet, or train:
+
+```bash
 python3 tools/hf_data.py pull            # ~24 GB
 # python3 tools/hf_data.py pull --skip-images  # ~9 GB: leaves out ScanNet posed_images,
 #                                              # needed only for run_scannet.py
@@ -76,6 +110,9 @@ It fills in:
 It only fetches what is missing, so rerun it if the connection drops.
 
 ## 4. Check it: reproduce NYU test
+
+Needs the full download (3b). With only 3a, check it with the `.bag` replay
+in section 6 instead.
 
 ```bash
 conda activate CleanerS
