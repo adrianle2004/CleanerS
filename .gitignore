@@ -187,6 +187,10 @@ docs/superpowers/
 # Thesis drafts: personal, like report.md, and this is a public fork
 /thesis/
 
+# A print-sheet script unrelated to CleanerS; kept in ~/label_patch
+/tools/label_patch.py
+/label_*_A4.pdf
+
 # Open3D viewer screenshots, written to the repo root on "s"
 ScreenCamera_*.json
 ScreenCapture_*.png
